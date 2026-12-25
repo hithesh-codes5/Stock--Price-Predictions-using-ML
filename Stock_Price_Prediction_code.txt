@@ -1,0 +1,430 @@
+
+Stock Price Prediction Using Machine Learning
+Stock Price Prediction Using Machine Learning_
+STOCK PRICE PREDICTION USING MACHINE LEARNING
+Minor Project
+Dataset: Tata Motors Historical Stock Data information Algorithms: Linear Regression and Random Forest Regression
+
+ABSTRACT
+Stock price prediction is an important application of machine learning that can be used to analyze historical market trends and estimate future stock prices. This project focuses on predicting the next closing price of Tata Motors using historical stock market data.
+
+The dataset contains daily stock information such as Open, High, Low, Close, Adjusted Close, and Volume. The data was preprocessed by converting the date column into the proper date format and removing missing values. The next day's closing price was selected as the target variable.
+
+Two machine learning algorithms, Linear Regression and Random Forest Regression, were implemented and evaluated using Mean Absolute Error (MAE), Mean Squared Error (MSE), Root Mean Squared Error (RMSE), and R² Score.
+
+Based on the experimental results, Linear Regression performed better than Random Forest on the test dataset. Linear Regression achieved an R² score of approximately 0.9959 and an RMSE of approximately 9.6083. The project demonstrates the application of machine learning techniques for stock price prediction using historical Tata Motors stock data.bold text
+
+1. INTRODUCTION
+Stock market prediction is the process of analyzing historical stock data to estimate future stock prices. Stock prices can change over time due to various market conditions, making prediction a challenging task.
+
+Machine learning provides techniques that can analyze historical data and identify patterns that may be useful for prediction. In this project, machine learning is applied to historical stock market data of Tata Motors.
+
+The dataset contains daily information such as Open, High, Low, Close, Adjusted Close, and Volume. The main aim of this project is to use these historical features to predict the next day's closing price.
+
+Two machine learning algorithms, Linear Regression and Random Forest Regression, are implemented and their performance is compared using standard regression evaluation metrics. The model showing better performance on the test dataset is selected as the final model.
+
+2. PROBLEM STATEMENT
+Stock prices are highly variable and can change based on different market conditions. Analyzing large amounts of historical stock data manually can be difficult and time-consuming.
+
+Therefore, there is a need for a machine learning-based system that can analyze historical stock market data and predict the next day's closing price.
+
+This project aims to develop a stock price prediction model using historical Tata Motors stock data and compare different machine learning algorithms to identify the model that provides better prediction performance.
+
+3. OBJECTIVES
+The main objectives of this project are:
+
+To collect and analyze historical stock market data of Tata Motors.
+To preprocess and clean the stock market dataset.
+To analyze historical stock price trends using data visualization.
+To develop a machine learning model for predicting the next day's closing price.
+To implement Linear Regression and Random Forest Regression algorithms.
+To evaluate the models using MAE, MSE, RMSE, and R² Score.
+To compare the performance of the two machine learning models.
+To visualize the actual and predicted stock prices.
+4. DATASET DESCRIPTION
+The dataset used in this project contains historical stock market data of Tata Motors. The dataset was obtained from Kaggle and contains daily stock information.
+
+The main columns in the dataset are:
+
+Date – Date of the stock market record.
+Open – Opening price of the stock.
+High – Highest price during the day.
+Low – Lowest price during the day.
+Close – Closing price of the stock.
+Adj Close – Adjusted closing price.
+Volume – Number of shares traded during the day.
+The target variable used in this project is Next_Close, which represents the closing price of the following trading day.
+
+
+[ ]
+from google.colab import files
+uploaded = files.upload()
+
+
+[ ]
+import pandas as pd
+
+df = pd.read_csv('/content/TATAMOTORS.NS.csv')
+
+df.head()
+
+5. DATASET INFORMATION
+The structure of the dataset was examined to identify the number of records, data types of the columns, and the presence of missing values.
+
+
+[ ]
+df.info()
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 4233 entries, 0 to 4232
+Data columns (total 7 columns):
+ #   Column     Non-Null Count  Dtype  
+---  ------     --------------  -----  
+ 0   Date       4233 non-null   object 
+ 1   Open       4226 non-null   float64
+ 2   High       4226 non-null   float64
+ 3   Low        4226 non-null   float64
+ 4   Close      4226 non-null   float64
+ 5   Adj Close  4226 non-null   float64
+ 6   Volume     4226 non-null   float64
+dtypes: float64(6), object(1)
+memory usage: 231.6+ KB
+6. DATA PREPROCESSING
+The dataset was preprocessed to convert the Date column into the appropriate date format and remove missing values. This ensures that the dataset is clean and suitable for further analysis and machine learning.
+
+
+[ ]
+df['Date'] = pd.to_datetime(df['Date'],dayfirst=True)
+
+df = df.dropna()
+
+df.info()
+<class 'pandas.core.frame.DataFrame'>
+Index: 4226 entries, 0 to 4232
+Data columns (total 7 columns):
+ #   Column     Non-Null Count  Dtype         
+---  ------     --------------  -----         
+ 0   Date       4226 non-null   datetime64[ns]
+ 1   Open       4226 non-null   float64       
+ 2   High       4226 non-null   float64       
+ 3   Low        4226 non-null   float64       
+ 4   Close      4226 non-null   float64       
+ 5   Adj Close  4226 non-null   float64       
+ 6   Volume     4226 non-null   float64       
+dtypes: datetime64[ns](1), float64(6)
+memory usage: 264.1 KB
+7. DESCRIPTIVE STATISTICS
+Descriptive statistics were calculated to understand the basic characteristics of the numerical stock market variables, including their mean, minimum, maximum, and standard deviation.
+
+
+[ ]
+df.describe()
+
+8. STOCK PRICE VISUALIZATION
+A line graph was created to visualize the historical closing price of Tata Motors. The graph helps identify changes and fluctuations in the stock price over the period covered by the dataset.
+
+
+[ ]
+import matplotlib.pyplot as plt
+plt.figure(figsize=(12,6))
+plt.plot(df['Date'], df['Close'])
+plt.title('Tata Motors Stock Closing Price')
+plt.xlabel('Date')
+plt.ylabel('Closing Price (₹)')
+plt.grid(True)
+plt.show()
+
+9. TARGET VARIABLE CREATION
+A new target variable named Next_Close was created using the closing price of the following trading day. This variable represents the value that the machine learning models are trained to predict.
+
+
+[ ]
+df['Next_Close'] = df['Close'].shift(-1)
+df.head()
+
+
+[ ]
+df['Next_Close'] = df['Close'].shift(-1)
+df.head()
+
+Removal of Missing Target Value
+The final row does not have a next-day closing price because there is no following trading day available in the dataset. Therefore, this row was removed before model training.
+
+
+[ ]
+df = df.dropna(subset=['Next_Close'])
+
+print("Rows after removing NaN:", len(df))
+Rows after removing NaN: 4225
+10. FEATURE SELECTION
+The input features selected for the prediction model are Open, High, Low, Close, Adjusted Close, and Volume. The target variable is Next_Close, representing the next day's closing price.
+
+
+[ ]
+features = ['Open', 'High', 'Low', 'Close', 'Adj Close', 'Volume']
+
+X = df[features]
+y = df['Next_Close']
+
+print("Features:", X.shape)
+print("Target:", y.shape)
+Features: (4225, 6)
+Target: (4225,)
+11. TRAIN-TEST SPLIT
+The dataset was divided into training and testing sets using an 80:20 ratio. The training data was used to train the machine learning models, while the testing data was used to evaluate their performance.
+
+The data was not randomly shuffled because stock market observations are time-dependent. Earlier observations were used for training and later observations were used for testing.
+
+
+[ ]
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, shuffle=False
+)
+
+print("Training data:", X_train.shape)
+print("Testing data:", X_test.shape)
+Training data: (3380, 6)
+Testing data: (845, 6)
+12. LINEAR REGRESSION
+Linear Regression was implemented as the first machine learning model. The model was trained using the selected historical stock features to learn the relationship between the input variables and the next day's closing price.
+
+
+[ ]
+from sklearn.linear_model import LinearRegression
+
+model = LinearRegression()
+
+model.fit(X_train, y_train)
+
+print("Model training completed successfully!")
+Model training completed successfully!
+12.1 Linear Regression Prediction
+The trained Linear Regression model was used to predict the next day's closing prices for the test dataset.
+
+
+[ ]
+y_pred = model.predict(X_test)
+
+print("Predictions generated successfully!")
+print(y_pred[:5])
+Predictions generated successfully!
+[126.77950423 136.47230005 142.97336573 142.38128269 142.05678892]
+12.2 Linear Regression Evaluation
+The Linear Regression model was evaluated using Mean Absolute Error (MAE), Mean Squared Error (MSE), Root Mean Squared Error (RMSE), and R² Score.
+
+Lower MAE, MSE, and RMSE values indicate lower prediction errors, while a higher R² Score indicates better model performance.
+
+
+[ ]
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+import numpy as np
+
+mae = mean_absolute_error(y_test, y_pred)
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+r2 = r2_score(y_test, y_pred)
+
+print("Mean Absolute Error (MAE):", mae)
+print("Mean Squared Error (MSE):", mse)
+print("Root Mean Squared Error (RMSE):", rmse)
+print("R² Score:", r2)
+Mean Absolute Error (MAE): 6.581009458814019
+Mean Squared Error (MSE): 92.31986364752602
+Root Mean Squared Error (RMSE): 9.608322624034125
+R² Score: 0.9959251038979787
+12.3 Actual vs Predicted Values
+The actual and predicted stock closing prices were plotted to visually evaluate how closely the Linear Regression model's predictions follow the actual values.
+
+
+[ ]
+plt.figure(figsize=(12, 6))
+
+plt.plot(y_test.values, label='Actual Price')
+plt.plot(y_pred, label='Predicted Price')
+
+plt.title('Actual vs Predicted Tata Motors Stock Price')
+plt.xlabel('Test Data')
+plt.ylabel('Closing Price (₹)')
+
+plt.legend()
+plt.grid(True)
+plt.show()
+
+13. RANDOM FOREST REGRESSION
+Random Forest Regression was implemented as the second machine learning model. It uses multiple decision trees to generate predictions and was trained using the same features and training data used for Linear Regression.
+
+
+[ ]
+from sklearn.ensemble import RandomForestRegressor
+
+rf_model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42
+)
+
+rf_model.fit(X_train, y_train)
+
+print("Random Forest model training completed successfully!")
+Random Forest model training completed successfully!
+13.1 Random Forest Prediction
+The trained Random Forest model was used to predict the next day's closing prices for the test dataset.
+
+
+[ ]
+rf_pred = rf_model.predict(X_test)
+
+print("Random Forest predictions generated successfully!")
+print(rf_pred[:5])
+Random Forest predictions generated successfully!
+[127.83967254 139.30215426 139.92128929 140.71682816 140.86469575]
+13.2 Random Forest Evaluation
+The Random Forest model was evaluated using MAE, MSE, RMSE, and R² Score. These results were compared with the Linear Regression results.
+
+
+[ ]
+rf_mae = mean_absolute_error(y_test, rf_pred)
+rf_mse = mean_squared_error(y_test, rf_pred)
+rf_rmse = np.sqrt(rf_mse)
+rf_r2 = r2_score(y_test, rf_pred)
+
+print("Random Forest MAE:", rf_mae)
+print("Random Forest MSE:", rf_mse)
+print("Random Forest RMSE:", rf_rmse)
+print("Random Forest R² Score:", rf_r2)
+Random Forest MAE: 19.167503667349095
+Random Forest MSE: 1776.546076678264
+Random Forest RMSE: 42.14909342652893
+Random Forest R² Score: 0.9215852320736015
+14. MODEL COMPARISON
+The performance of Linear Regression and Random Forest Regression was compared using MAE, MSE, RMSE, and R² Score.
+
+Lower MAE, MSE, and RMSE values indicate lower prediction errors, while a higher R² Score indicates better performance.
+
+
+[ ]
+comparison = pd.DataFrame({
+    'Model': ['Linear Regression', 'Random Forest'],
+    'MAE': [mae, rf_mae],
+    'MSE': [mse, rf_mse],
+    'RMSE': [rmse, rf_rmse],
+    'R2 Score': [r2, rf_r2]
+})
+
+comparison
+
+14.1 Model Performance Visualization
+A bar graph was created to compare the R² Scores of the two machine learning models. The model with the higher R² Score provides better performance on the test dataset.
+
+
+[ ]
+plt.figure(figsize=(8, 5))
+
+plt.bar(comparison['Model'], comparison['R2 Score'])
+
+plt.title('R² Score Comparison of ML Models')
+plt.xlabel('Model')
+plt.ylabel('R² Score')
+
+plt.ylim(0, 1)
+plt.grid(axis='y')
+plt.show()
+
+14.2 Best Model Selection
+Based on the evaluation metrics, Linear Regression performed better than Random Forest Regression on the test dataset. Linear Regression achieved lower prediction errors and a higher R² Score. Therefore, Linear Regression was selected as the final model.
+
+
+[ ]
+best_model_name = comparison.loc[comparison['RMSE'].idxmin(), 'Model']
+
+print("Best Model:", best_model_name)
+Best Model: Linear Regression
+15. FINAL STOCK PRICE PREDICTION
+The selected Linear Regression model was used to generate a final prediction based on the latest available data in the dataset.
+
+The predicted value represents the model's estimated next closing price based on the historical features. It is a machine learning estimate and should not be considered a guaranteed future market price.
+
+
+[ ]
+latest_data = df[features].iloc[[-1]]
+
+final_prediction = model.predict(latest_data)
+
+print("Latest available date:", df['Date'].iloc[-1])
+print("Predicted next closing price: ₹", round(final_prediction[0], 2))
+Latest available date: 2024-01-18 00:00:00
+Predicted next closing price: ₹ 818.23
+16. FINAL RESULTS
+The final performance results of the two machine learning models were summarized in a table for easy comparison.
+
+
+[ ]
+final_results = pd.DataFrame({
+    'Metric': ['MAE', 'MSE', 'RMSE', 'R² Score'],
+    'Linear Regression': [mae, mse, rmse, r2],
+    'Random Forest': [rf_mae, rf_mse, rf_rmse, rf_r2]
+})
+
+final_results
+
+
+[ ]
+plt.figure(figsize=(12, 6))
+
+plt.plot(y_test.values, label='Actual Price')
+plt.plot(y_pred, label='Predicted Price')
+
+plt.title('Tata Motors Stock Price: Actual vs Predicted')
+plt.xlabel('Test Data')
+plt.ylabel('Closing Price (₹)')
+
+plt.legend()
+plt.grid(True)
+plt.show()
+
+17. MODEL SAVING
+The trained Linear Regression model was saved using the Joblib library. Saving the model allows it to be reused later without retraining it from the beginning.
+
+
+[ ]
+import joblib
+
+joblib.dump(model, 'tata_motors_stock_prediction_model.pkl')
+
+print("Model saved successfully!")
+Model saved successfully!
+18. SAVING MODEL RESULTS
+The comparison results of the machine learning models were saved as a CSV file for future reference and documentation.
+
+
+[ ]
+final_results.to_csv('model_comparison_results.csv', index=False)
+
+print("Results saved successfully!")
+Results saved successfully!
+19. CONCLUSION
+This project demonstrated the application of machine learning techniques for predicting the next day's closing price of Tata Motors using historical stock market data.
+
+The dataset was successfully loaded, cleaned, analyzed, and prepared for machine learning. Linear Regression and Random Forest Regression were implemented and evaluated using MAE, MSE, RMSE, and R² Score.
+
+Based on the experimental results, Linear Regression performed better than Random Forest on the test dataset, achieving an R² Score of approximately 0.9959 and an RMSE of approximately 9.6083.
+
+The project demonstrates that machine learning can be applied to historical stock data to identify patterns and generate predictions. However, stock prices are influenced by many factors, so the predictions should not be considered guaranteed future market prices.
+
+20. FUTURE SCOPE
+The project can be improved in the future by:
+
+Including more recent stock market data.
+Adding technical indicators such as moving averages and RSI.
+Exploring advanced time-series and deep learning models such as LSTM.
+Incorporating news sentiment and other external market factors.
+Developing a web application for displaying stock predictions.
+Performing hyperparameter tuning and testing additional machine learning algorithms.
+21. REFERENCES
+Kaggle – Tata Motors Historical Stock Market Dataset.
+Pandas Documentation – Python Data Analysis Library.
+Scikit-learn Documentation – Machine Learning in Python.
+Matplotlib Documentation – Python Visualization Library.
+Colab paid products
+-
+Cancel contracts here
